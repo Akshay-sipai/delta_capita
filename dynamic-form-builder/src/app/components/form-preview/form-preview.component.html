@@ -1,0 +1,54 @@
+<div *ngIf="template">
+  <h3>{{ template.name }} (Preview)</h3>
+  <form (ngSubmit)="submit()">
+    <div *ngFor="let field of template.fields" class="mb-3">
+      <label class="form-label">{{ field.label }}</label>
+
+      <!-- Text / Textarea -->
+      <input *ngIf="field.type==='text'" 
+             [(ngModel)]="model[field.label]" name="{{field.label}}" 
+             class="form-control" [required]="field.required" 
+             [attr.minLength]="field.minLength" [attr.maxLength]="field.maxLength"
+             />
+
+      <textarea *ngIf="field.type==='textarea'" 
+                [(ngModel)]="model[field.label]" name="{{field.label}}" 
+                class="form-control"></textarea>
+
+      <!-- Select -->
+      <select *ngIf="field.type==='select'" 
+              [(ngModel)]="model[field.label]" name="{{field.label}}" 
+              class="form-control">
+        <option *ngFor="let opt of field.options">{{ opt }}</option>
+      </select>
+
+      <!-- Radio -->
+      <div *ngIf="field.type==='radio'">
+        <div *ngFor="let opt of field.options" class="form-check">
+          <input type="radio" [(ngModel)]="model[field.label]" 
+                 name="{{field.label}}" [value]="opt" class="form-check-input"/>
+          <label class="form-check-label">{{ opt }}</label>
+        </div>
+      </div>
+
+      <!-- Checkbox -->
+      <div *ngIf="field.type==='checkbox'">
+        <div *ngFor="let opt of field.options" class="form-check">
+          <input type="checkbox" 
+                 (change)="model[field.label] = model[field.label] || []"; 
+                           $event.target.checked ? model[field.label].push(opt) : model[field.label] = model[field.label].filter((v:any)=>v!==opt)" 
+                 class="form-check-input"/>
+          <label class="form-check-label">{{ opt }}</label>
+        </div>
+      </div>
+
+      <small class="text-muted" *ngIf="field.helpText">{{ field.helpText }}</small>
+    </div>
+
+    <button type="submit" class="btn btn-success">Submit</button>
+  </form>
+</div>
+
+<div *ngIf="!template">
+  <p class="text-danger">Template not found!</p>
+</div>

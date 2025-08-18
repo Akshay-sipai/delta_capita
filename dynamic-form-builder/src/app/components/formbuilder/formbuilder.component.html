@@ -1,0 +1,74 @@
+
+<div class="container mt-5 pt-4">
+<div class="row">
+  <div class="row mb-3">
+  <div class="col-md-12">
+    <label for="formName" class="form-label">Form Name</label>
+    <input id="formName" [(ngModel)]="formName" class="form-control" placeholder="Enter form name"/>
+  </div>
+</div>
+  <!-- Field Palette -->
+  <div class="col-md-4">
+    <h5>Field Types</h5>
+    <div cdkDropList [cdkDropListData]="fieldTypes" [cdkDropListConnectedTo]="['formFieldsList']">
+      <div *ngFor="let type of fieldTypes" cdkDrag class="btn btn-outline-secondary w-100 mb-2">
+        {{ type | titlecase }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Canvas -->
+  <div class="col-md-8">
+    <h5>Form Builder</h5>
+    <div cdkDropList id="formFieldsList" [cdkDropListData]="fields" [cdkDropListConnectedTo]="['fieldTypes']"
+         (cdkDropListDropped)="drop($event)" class="border p-2 min-h-[200px]">
+      
+      <div *ngFor="let field of fields; let i = index" cdkDrag class="card p-2 mb-2">
+        <h6>{{ field.type | uppercase }}</h6>
+        
+        <!-- Field Config Form -->
+        <label>Label:</label>
+        <input [(ngModel)]="field.label" class="form-control mb-2"/>
+
+        <label>Help Text:</label>
+        <input [(ngModel)]="field.helpText" class="form-control mb-2"/>
+
+        <div class="form-check mb-2">
+          <input type="checkbox" class="form-check-input" [(ngModel)]="field.required" />
+          <label class="form-check-label">Required</label>
+        </div>
+
+        <!-- Options (for select, checkbox, radio) -->
+        <div *ngIf="['select','checkbox','radio'].includes(field.type)">
+          <label>Options:</label>
+          <div *ngFor="let option of field.options; let j = index" class="d-flex mb-1">
+            <input [(ngModel)]="field.options[j]" class="form-control"/>
+            <button class="btn btn-sm btn-danger ms-1" (click)="removeOption(field,j)">✕</button>
+          </div>
+          <button class="btn btn-sm btn-outline-primary" (click)="addOption(field)">+ Add Option</button>
+        </div>
+
+        <!-- Validation -->
+        <div *ngIf="field.type==='text' || field.type==='textarea'" class="mt-2">
+          <label>Min Length:</label>
+          <input type="number" [(ngModel)]="field.minLength" class="form-control mb-2"/>
+          <label>Max Length:</label>
+          <input type="number" [(ngModel)]="field.maxLength" class="form-control mb-2"/>
+          <label>Pattern (regex):</label>
+          <input [(ngModel)]="field.pattern" class="form-control"/>
+        </div>
+
+        <button class="btn btn-sm btn-danger mt-2" (click)="removeField(i)">Delete Field</button>
+      </div>
+    </div>
+  </div>
+
+
+<button (click)="save()">
+  Save
+</button>
+<!-- <button (click)="preview()">
+  Preview
+</button> -->
+</div>
+</div>
